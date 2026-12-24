@@ -147,19 +147,29 @@ function launchOne(x,targetY,delay){
  },delay);
 }
 
+
 function launchShow(){
- if(running)return;
- running=true;
+  if(running)return;
+  running=true;
 
- const positions=[
-  {x:W*.29,y:H*.30,delay:0},
-  {x:W*.52,y:H*.21,delay:350},
-  {x:W*.72,y:H*.34,delay:720}
- ];
+  const positions=[
+    {x:W*.16,y:H*.32,delay:0},
+    {x:W*.32,y:H*.23,delay:100},
+    {x:W*.48,y:H*.34,delay:180},
+    {x:W*.64,y:H*.22,delay:280},
+    {x:W*.80,y:H*.32,delay:380},
+    {x:W*.50,y:H*.14,delay:500}
+  ];
 
- positions.forEach(p=>launchOne(p.x,p.y,p.delay));
+  positions.forEach(p=>{
+    launchOne(p.x,p.y,p.delay);
+  });
 
- setTimeout(()=>{running=false},2200);
+  setTimeout(()=>{
+    running=false;
+  },2200);
+}
+
 }
 
 function explode(x,y){
