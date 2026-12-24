@@ -457,6 +457,113 @@ document.getElementById("launch")
 
 resize();
 requestAnimationFrame(animate);
+
+ 
+let audioCtx = null;
+let masterGain = null;
+
+function initFireworkAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.55;
+    masterGain.connect(audioCtx.destination);
+  }
+
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playLaunchSound() {
+  if (!audioCtx) return;
+
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(180, now);
+  osc.frequency.exponentialRampToValueAtTime(650, now + 0.7);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(0.12, now + 0.12);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start(now);
+  osc.stop(now + 0.85);
+}
+
+function playExplosionSound() {
+  if (!audioCtx) return;
+
+  const now = audioCtx.currentTime;
+
+  // Deep explosion
+  const osc = audioCtx.createOscillator();
+  const boomGain = audioCtx.createGain();
+
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(95, now);
+  osc.frequency.exponentialRampToValueAtTime(28, now + 0.65);
+
+  boomGain.gain.setValueAtTime(0.65, now);
+  boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+  osc.connect(boomGain);
+  boomGain.connect(masterGain);
+  osc.start(now);
+  osc.stop(now + 0.85);
+
+  // Sharp explosive crack
+  const bufferSize = audioCtx.sampleRate * 0.45;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+  }
+
+  const noise = audioCtx.createBufferSource();
+  const filter = audioCtx.createBiquadFilter();
+  const noiseGain = audioCtx.createGain();
+
+  noise.buffer = buffer;
+  filter.type = "lowpass";
+  filter.frequency.value = 1800;
+
+  noiseGain.gain.setValueAtTime(0.38, now);
+  noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+  noise.connect(filter);
+  filter.connect(noiseGain);
+  noiseGain.connect(masterGain);
+  noise.start(now);
+}
+
+function playSparkCrackle() {
+  if (!audioCtx) return;
+
+  const now = audioCtx.currentTime;
+  const bufferSize = Math.floor(audioCtx.sampleRate * 0.18);
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 3);
+  }
+
+  const source = audioCtx.createBufferSource();
+  const gain = audioCtx.createGain();
+
+  source.buffer = buffer;
+  gain.gain.value = 0.10;
+
+  source.connect(gain);
+  gain.connect(masterGain);
+  source.start(now);
+}
+
 </script>
 </body>
 </html>
