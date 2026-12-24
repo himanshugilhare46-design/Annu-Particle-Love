@@ -3,25 +3,24 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Annu - Heart Fireworks ❤️</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annu - Golden Heart Fireworks ❤️</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{overflow:hidden;background:#020604;font-family:Georgia,serif}
-canvas{display:block;width:100vw;height:100vh}
+html,body{width:100%;height:100%;overflow:hidden;background:#020604}
+canvas{display:block;width:100%;height:100%}
 .ui{
- position:fixed;bottom:35px;left:50%;
- transform:translateX(-50%);text-align:center;z-index:5;
- width:100%;
+ position:fixed;bottom:30px;left:0;width:100%;
+ display:flex;justify-content:center;z-index:5;
 }
 button{
- padding:15px 30px;border:1px solid #d8ad59;
+ padding:14px 27px;border:1px solid #d8ad59;
  border-radius:30px;color:#ffe5a0;
- background:rgba(15,20,12,.85);
- font-size:16px;letter-spacing:1px;cursor:pointer;
- box-shadow:0 0 25px #b77b2b55;
+ background:rgba(10,18,12,.9);
+ font-size:15px;letter-spacing:1px;cursor:pointer;
+ box-shadow:0 0 18px #b77b2b44;
 }
-button:hover{background:#382b14}
+button:active{transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -33,7 +32,10 @@ button:hover{background:#382b14}
 
 <script>
 const canvas=document.getElementById("sky");
-const ctx=canvas.getContext("2d");
+const ctx=canvas.getContext("2d",{alpha:false});
+
+const bg=document.createElement("canvas");
+const bctx=bg.getContext("2d");
 
 let W,H,DPR;
 let particles=[];
@@ -47,100 +49,111 @@ const palettes=[
  ["#ffe4ff","#ff65d5","#c04cff","#ffd0f5"]
 ];
 
-function resize(){
- DPR=Math.min(devicePixelRatio||1,2);
- W=innerWidth;H=innerHeight;
- canvas.width=W*DPR;
- canvas.height=H*DPR;
- ctx.setTransform(DPR,0,0,DPR,0,0);
+function tree(c,x,y,scale){
+ c.save();
+ c.translate(x,y);
+ c.scale(scale,scale);
+ c.fillStyle="#020804";
+ c.fillRect(-7,0,14,H*.5);
 
- stars=[];
- for(let i=0;i<180;i++){
-  stars.push({
-   x:Math.random()*W,
-   y:Math.random()*H*.72,
-   r:Math.random()*1.3,
-   a:Math.random()
-  });
- }
-}
-addEventListener("resize",resize);
-resize();
-
-function drawTree(x,y,scale){
- ctx.save();
- ctx.translate(x,y);
- ctx.scale(scale,scale);
- ctx.fillStyle="#020804";
- ctx.fillRect(-8,0,16,H*.5);
  for(let i=0;i<8;i++){
-  let yy=-i*30;
-  let width=105-i*10;
-  ctx.beginPath();
-  ctx.moveTo(0,yy-75);
-  ctx.lineTo(-width/2,yy+15);
-  ctx.lineTo(width/2,yy+15);
-  ctx.closePath();
-  ctx.fill();
+  let yy=-i*29;
+  let width=100-i*10;
+  c.beginPath();
+  c.moveTo(0,yy-70);
+  c.lineTo(-width/2,yy+12);
+  c.lineTo(width/2,yy+12);
+  c.closePath();
+  c.fill();
  }
- ctx.restore();
+ c.restore();
 }
 
-function drawForest(base,color,count){
- ctx.fillStyle=color;
+function forest(c,base,color,count){
+ c.fillStyle=color;
  for(let i=0;i<count;i++){
   let x=i*W/count;
-  let h=(.12+Math.random()*.15)*H;
-  ctx.beginPath();
-  ctx.moveTo(x,base);
-  ctx.lineTo(x+W/count*.5,base-h);
-  ctx.lineTo(x+W/count,base);
-  ctx.fill();
+  let h=(.12+((i*37)%11)/100)*H;
+  c.beginPath();
+  c.moveTo(x,base);
+  c.lineTo(x+W/count*.5,base-h);
+  c.lineTo(x+W/count,base);
+  c.fill();
  }
 }
 
-function background(){
- let g=ctx.createLinearGradient(0,0,0,H);
+function createBackground(){
+ bg.width=W*DPR;
+ bg.height=H*DPR;
+ bctx.setTransform(DPR,0,0,DPR,0,0);
+
+ let g=bctx.createLinearGradient(0,0,0,H);
  g.addColorStop(0,"#02070b");
  g.addColorStop(.5,"#07110e");
  g.addColorStop(1,"#10180d");
- ctx.fillStyle=g;
- ctx.fillRect(0,0,W,H);
+ bctx.fillStyle=g;
+ bctx.fillRect(0,0,W,H);
 
- let mist=ctx.createRadialGradient(
-  W*.5,H*.72,10,W*.5,H*.72,W*.65
+ let mist=bctx.createRadialGradient(
+  W*.5,H*.7,5,W*.5,H*.7,W*.65
  );
  mist.addColorStop(0,"#34402a44");
  mist.addColorStop(1,"transparent");
- ctx.fillStyle=mist;
- ctx.fillRect(0,0,W,H);
+ bctx.fillStyle=mist;
+ bctx.fillRect(0,0,W,H);
 
- for(const s of stars){
-  ctx.globalAlpha=.25+s.a*.65;
-  ctx.fillStyle="#e5e4d1";
-  ctx.beginPath();
-  ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-  ctx.fill();
+ // Fixed stars
+ stars=[];
+ for(let i=0;i<140;i++){
+  let s={
+   x:Math.random()*W,
+   y:Math.random()*H*.7,
+   r:Math.random()*1.2,
+   a:.2+Math.random()*.65
+  };
+  stars.push(s);
+  bctx.globalAlpha=s.a;
+  bctx.fillStyle="#e5e4d1";
+  bctx.beginPath();
+  bctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+  bctx.fill();
  }
- ctx.globalAlpha=1;
+ bctx.globalAlpha=1;
 
- drawForest(H*.78,"#101c13",25);
- drawForest(H*.87,"#07110a",35);
+ forest(bctx,H*.78,"#101c13",30);
+ forest(bctx,H*.87,"#07110a",38);
 
- drawTree(15,H*.35,1.15);
- drawTree(W-15,H*.35,1.25);
- drawTree(W*.13,H*.55,.75);
- drawTree(W*.87,H*.53,.8);
+ tree(bctx,15,H*.35,1.15);
+ tree(bctx,W-15,H*.35,1.25);
+ tree(bctx,W*.13,H*.55,.75);
+ tree(bctx,W*.87,H*.53,.8);
 
- ctx.fillStyle="#030905";
- ctx.fillRect(0,H*.88,W,H*.12);
+ bctx.fillStyle="#030905";
+ bctx.fillRect(0,H*.88,W,H*.12);
 }
+
+function resize(){
+ // Lower pixel density improves performance on weaker devices
+ DPR=Math.min(window.devicePixelRatio||1,1.5);
+ W=innerWidth;
+ H=innerHeight;
+
+ canvas.width=Math.floor(W*DPR);
+ canvas.height=Math.floor(H*DPR);
+ canvas.style.width=W+"px";
+ canvas.style.height=H+"px";
+
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ createBackground();
+}
+addEventListener("resize",resize);
+resize();
 
 function heartPoint(t){
  return {
   x:16*Math.pow(Math.sin(t),3),
   y:-(13*Math.cos(t)-5*Math.cos(2*t)
-   -2*Math.cos(3*t)-Math.cos(4*t))
+  -2*Math.cos(3*t)-Math.cos(4*t))
  };
 }
 
@@ -150,129 +163,117 @@ function launch(){
  positions.forEach((x,i)=>{
   setTimeout(()=>{
    rockets.push({
-    x:x+(Math.random()-.5)*30,
+    x:x+(Math.random()-.5)*20,
     y:H*.91,
-    vx:(Math.random()-.5)*.7,
-    vy:-10-Math.random()*2,
-    targetY:H*(.20+Math.random()*.13),
+    vx:(Math.random()-.5)*.5,
+    vy:-9.5-Math.random()*1.2,
+    targetY:H*(.20+Math.random()*.12),
     trail:[],
     colors:palettes[i]
    });
-  },i*160);
+  },i*170);
  });
 }
 
 function explode(x,y,colors){
- const count=320;
  const size=Math.min(W,H)*.0105;
+ const count=170;
 
- // Heart-shaped fireworks
+ // Heart outline
  for(let i=0;i<count;i++){
-  const t=i/count*Math.PI*2;
-  const p=heartPoint(t);
-
-  const px=x+p.x*size;
-  const py=y+p.y*size;
-  const spread=1+Math.random()*1.5;
+  let t=i/count*Math.PI*2;
+  let p=heartPoint(t);
+  let spread=1+Math.random()*.8;
 
   particles.push({
    x,y,
-   vx:(px-x)*.065*spread+(Math.random()-.5)*1.5,
-   vy:(py-y)*.065*spread+(Math.random()-.5)*1.5,
+   vx:(p.x*size)*.065*spread+(Math.random()-.5)*.8,
+   vy:(p.y*size)*.065*spread+(Math.random()-.5)*.8,
    life:1,
-   decay:.0025+Math.random()*.003,
-   gravity:.035+Math.random()*.035,
-   size:Math.random()*2+1,
+   decay:.003+Math.random()*.002,
+   gravity:.035,
+   size:1+Math.random()*1.5,
    color:colors[Math.floor(Math.random()*colors.length)],
-   twinkle:Math.random()*10,
-   trail:[]
+   trail:[],
+   twinkle:Math.random()*8
   });
  }
 
- // Extra explosion sparks
- for(let i=0;i<170;i++){
-  const a=Math.random()*Math.PI*2;
-  const speed=1+Math.random()*6;
+ // Outer explosion sparks
+ for(let i=0;i<65;i++){
+  let a=Math.random()*Math.PI*2;
+  let speed=1.5+Math.random()*4;
 
   particles.push({
    x,y,
    vx:Math.cos(a)*speed,
    vy:Math.sin(a)*speed,
    life:1,
-   decay:.003+Math.random()*.004,
-   gravity:.055,
-   size:Math.random()*2+1,
+   decay:.004+Math.random()*.003,
+   gravity:.045,
+   size:1+Math.random(),
    color:colors[Math.floor(Math.random()*colors.length)],
-   twinkle:Math.random()*10,
-   trail:[]
+   trail:[],
+   twinkle:Math.random()*8
   });
  }
 
- // Smoke clouds
- for(let i=0;i<30;i++){
+ // Small smoke clouds
+ for(let i=0;i<12;i++){
   smoke.push({
-   x:x+(Math.random()-.5)*35,
-   y:y+(Math.random()-.5)*35,
-   r:10+Math.random()*15,
-   life:.5,
-   vx:(Math.random()-.5)*.5,
-   vy:-.3-Math.random()*.4
+   x:x+(Math.random()-.5)*25,
+   y:y+(Math.random()-.5)*25,
+   r:10+Math.random()*12,
+   life:.35,
+   vx:(Math.random()-.5)*.35,
+   vy:-.3-Math.random()*.3
   });
  }
-
- // Explosion flash
- ctx.save();
- ctx.globalCompositeOperation="lighter";
- const flash=ctx.createRadialGradient(x,y,0,x,y,120);
- flash.addColorStop(0,"#fff9dd");
- flash.addColorStop(.2,colors[1]+"99");
- flash.addColorStop(1,"transparent");
- ctx.fillStyle=flash;
- ctx.fillRect(x-120,y-120,240,240);
- ctx.restore();
 }
 
-function updateRocket(r){
- r.trail.push({x:r.x,y:r.y});
- if(r.trail.length>16)r.trail.shift();
+function updateRockets(){
+ for(let i=rockets.length-1;i>=0;i--){
+  let r=rockets[i];
 
- r.x+=r.vx;
- r.y+=r.vy;
- r.vy+=.045;
+  r.trail.push({x:r.x,y:r.y});
+  if(r.trail.length>9)r.trail.shift();
 
- ctx.save();
- ctx.globalCompositeOperation="lighter";
- ctx.beginPath();
- ctx.strokeStyle=r.colors[1];
- ctx.lineWidth=2.5;
- ctx.moveTo(r.x,r.y);
- for(const p of r.trail)ctx.lineTo(p.x,p.y);
- ctx.stroke();
+  r.x+=r.vx;
+  r.y+=r.vy;
+  r.vy+=.035;
 
- ctx.fillStyle="#fff2b2";
- ctx.shadowBlur=18;
- ctx.shadowColor=r.colors[1];
- ctx.beginPath();
- ctx.arc(r.x,r.y,3,0,Math.PI*2);
- ctx.fill();
- ctx.restore();
+  ctx.save();
+  ctx.globalCompositeOperation="lighter";
 
- if(r.y<=r.targetY){
-  explode(r.x,r.y,r.colors);
-  return false;
+  ctx.beginPath();
+  ctx.strokeStyle=r.colors[1];
+  ctx.lineWidth=2;
+  ctx.moveTo(r.trail[0].x,r.trail[0].y);
+  for(let p of r.trail)ctx.lineTo(p.x,p.y);
+  ctx.stroke();
+
+  ctx.fillStyle="#fff5c7";
+  ctx.beginPath();
+  ctx.arc(r.x,r.y,2.5,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  if(r.y<=r.targetY){
+   explode(r.x,r.y,r.colors);
+   rockets.splice(i,1);
+  }
  }
- return true;
 }
 
 function updateParticles(){
+ ctx.save();
+ ctx.globalCompositeOperation="lighter";
+
  for(let i=particles.length-1;i>=0;i--){
-  const p=particles[i];
+  let p=particles[i];
 
-  p.trail.push({x:p.x,y:p.y});
-  if(p.trail.length>5)p.trail.shift();
-
-  p.vx*=.992;
-  p.vy*=.992;
+  p.vx*=.993;
+  p.vy*=.993;
   p.vy+=p.gravity;
 
   p.x+=p.vx;
@@ -285,59 +286,45 @@ function updateParticles(){
    continue;
   }
 
-  const flicker=.7+Math.sin(p.twinkle)*.3;
+  let alpha=Math.max(0,p.life)*(.8+Math.sin(p.twinkle)*.2);
 
-  ctx.save();
-  ctx.globalCompositeOperation="lighter";
-  ctx.globalAlpha=Math.max(0,p.life)*flicker;
-
-  ctx.strokeStyle=p.color;
-  ctx.lineWidth=p.size*.7;
-  ctx.beginPath();
-
-  if(p.trail.length){
-   ctx.moveTo(p.trail[0].x,p.trail[0].y);
-   for(const q of p.trail)ctx.lineTo(q.x,q.y);
-  }
-  ctx.stroke();
-
+  ctx.globalAlpha=alpha;
   ctx.fillStyle=p.color;
-  ctx.shadowBlur=9;
-  ctx.shadowColor=p.color;
   ctx.beginPath();
   ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
   ctx.fill();
-  ctx.restore();
  }
+ ctx.restore();
+ ctx.globalAlpha=1;
 }
 
 function updateSmoke(){
  for(let i=smoke.length-1;i>=0;i--){
-  const s=smoke[i];
+  let s=smoke[i];
+
   s.x+=s.vx;
   s.y+=s.vy;
-  s.r+=.2;
-  s.life-=.0015;
+  s.r+=.15;
+  s.life-=.002;
 
   if(s.life<=0){
    smoke.splice(i,1);
    continue;
   }
 
-  ctx.save();
-  ctx.globalAlpha=s.life*.12;
+  ctx.globalAlpha=s.life*.13;
   ctx.fillStyle="#aaa99a";
   ctx.beginPath();
   ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
   ctx.fill();
-  ctx.restore();
  }
+ ctx.globalAlpha=1;
 }
 
 function animate(){
- background();
+ ctx.drawImage(bg,0,0,W,H);
 
- rockets=rockets.filter(updateRocket);
+ updateRockets();
  updateSmoke();
  updateParticles();
 
